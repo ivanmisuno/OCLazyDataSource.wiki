@@ -8,7 +8,7 @@ To create an easy-to-use replacement for writing boilerplate code implementing U
 
 Represent table data source as a sequence of pairs (model, cellFactory).
 
-Sequences are lazy by nature (cells are not evaluated each time sequence is iterated over), and easily composable. Currently the project adds dependency on [NSEnumeratorLinq](https://github.com/k06a/NSEnumeratorLinq), but that could easily be removed by implementing necessary sequence operations.
+Sequences are lazy by nature (cells are not evaluated each time sequence is iterated over), and are easily composable. Currently the project adds dependency on [NSEnumeratorLinq](https://github.com/k06a/NSEnumeratorLinq), but that could easily be removed by implementing necessary sequence operations.
 
 ## Example
 
@@ -146,7 +146,7 @@ id<OCLazyDataSourceEnumerator> (^finalSectionEnumerator)() = ^ {
 
 ## Disclaimer
 
-This is first draft release and is subject to breaking changes.
+This is the first draft release and is subject to breaking changes.
 
 ## TODO
 
