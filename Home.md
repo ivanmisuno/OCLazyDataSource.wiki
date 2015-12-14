@@ -12,38 +12,40 @@ Sequences are lazy by nature (cells are not evaluated each time sequence is iter
 
 ## Example
 
-Create sample data
+Create sample data:
+```
+NSArray *section1data = @[@{@"title":@"FBI searches lake in San Bernardino terrorism probe",
+                            @"subtitle":@"An FBI dive team on Thursday searches...",
+                            @"source":@"Los Angeles Times - ‎1 hour ago‎",
+                            @"thumbnail":@"http://www.trbimg.com/img-566af767/turbine/la-2446945-me-1211-sb-folo-2-002-ls-jpg-20151210/750/750x422"},
+                            //...
+                            ];
+NSArray *section2data = @[@"Show more articles...",
+                          @"Subscribe to not miss important updates!"];
+```
 
-`NSArray *section1data = @[@{@"title":@"FBI searches lake in San Bernardino terrorism probe",  
-                            @"subtitle":@"An FBI dive team on Thursday searches...",  
-                            @"source":@"Los Angeles Times - ‎1 hour ago‎",  
-                            @"thumbnail":@"http://www.trbimg.com/img-566af767/turbine/la-2446945-me-1211-sb-folo-2-002-ls-jpg-20151210/750/750x422"},  
-                            //...  
-                            ];  
-NSArray *section2data = @[@"Show more articles...",  
-                          @"Subscribe to not miss important updates!"];`
-
-Basic setup, default fixed-height cells
-
-`    id<BCLazyTableViewCellFactory> cellFactory1 = lazyTableViewCellFactoryWithStyle(UITableViewCellStyleSubtitle, @"SimpleCell1");
-    cellFactory1.configureBlock = ^(UITableViewCell * _Nonnull cell, NSDictionary * _Nonnull model, UITableView * _Nonnull tableView) {
-        cell.textLabel.text = model[@"title"];
-        cell.textLabel.textColor = [UIColor colorWithRed:0 green:0 blue:0.5 alpha:1];
-        cell.textLabel.font = [UIFont boldSystemFontOfSize:14];
-        cell.detailTextLabel.text = model[@"subtitle"];
-        cell.detailTextLabel.font = [UIFont systemFontOfSize:9];
-    };
-    id<BCLazyDataSourceSection> section1 = lazyDataSourceSectionWithEnumerable(section1data, cellFactory1);
-    id<BCLazyTableViewCellFactory> cellFactory2 = lazyTableViewCellFactoryWithStyle(UITableViewCellStyleDefault, @"SimpleCell2");
-    cellFactory2.configureBlock = ^(UITableViewCell * _Nonnull cell, NSString * _Nonnull model, UITableView * _Nonnull tableView) {
-        cell.textLabel.text = model;
-        cell.textLabel.textColor = [UIColor blueColor];
-        cell.textLabel.font = [UIFont systemFontOfSize:12];
-    };
-    id<BCLazyDataSourceSection> section2 = lazyDataSourceSectionWithEnumerable(section2data, cellFactory2);
-    NSArray *sections = @[section1, section2]; // array (or any enumerable collection) of sections
-    [self.dataSource setSource:sections];`
-
+### Basic setup, default fixed-height cells:
+```
+id<OCLazyTableViewCellFactory> cellFactory1 = lazyTableViewCellFactoryWithStyle(UITableViewCellStyleSubtitle, @"SimpleCell1");
+cellFactory1.configureBlock = ^(UITableViewCell * _Nonnull cell, NSDictionary * _Nonnull model, UITableView * _Nonnull tableView) {
+	cell.textLabel.text = model[@"title"];
+	cell.textLabel.textColor = [UIColor colorWithRed:0 green:0 blue:0.5 alpha:1];
+	cell.textLabel.font = [UIFont boldSystemFontOfSize:14];
+	cell.detailTextLabel.text = model[@"subtitle"];
+	cell.detailTextLabel.font = [UIFont systemFontOfSize:9];
+};
+id<OCLazyDataSourceSection> section1 = lazyDataSourceSectionWithEnumerable(section1data, cellFactory1);
+id<OCLazyTableViewCellFactory> cellFactory2 = lazyTableViewCellFactoryWithStyle(UITableViewCellStyleDefault, @"SimpleCell2");
+cellFactory2.configureBlock = ^(UITableViewCell * _Nonnull cell, NSString * _Nonnull model, UITableView * _Nonnull tableView) {
+	cell.textLabel.text = model;
+	cell.textLabel.textColor = [UIColor blueColor];
+	cell.textLabel.font = [UIFont systemFontOfSize:12];
+};
+id<OCLazyDataSourceSection> section2 = lazyDataSourceSectionWithEnumerable(section2data, cellFactory2);
+NSArray *sections = @[section1, section2]; // array (or any enumerable collection) of sections
+[self.dataSource setSource:sections];
+```
+![Basic setup](https://drive.google.com/open?id=0B7S7eiBvB1zXd2I1ZV9taDF0SDg)
 
 
 ## Disclaimer
