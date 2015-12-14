@@ -45,7 +45,25 @@ id<OCLazyDataSourceSection> section2 = lazyDataSourceSectionWithEnumerable(secti
 NSArray *sections = @[section1, section2]; // array (or any enumerable collection) of sections
 [self.dataSource setSource:sections];
 ```
-![Basic setup](https://drive.google.com/open?id=0B7S7eiBvB1zXd2I1ZV9taDF0SDg)
+Preview: https://drive.google.com/file/d/0B7S7eiBvB1zXd2I1ZV9taDF0SDg/preview
+
+### Self-sizing cells
+
+It’s easy to start using autolayout-based self-sizing cells from NIBs:
+```
+UINib *cell1nib = [UINib nibWithNibName:@"OCSampleNewsCell" bundle:nil];
+id<OCLazyTableViewCellFactory> cellFactory1 = lazyTableViewCellFactoryWithNib(cell1nib, @"OCSampleNewsCell");
+cellFactory1.configureBlock = ^(UITableViewCell * _Nonnull cell, NSDictionary * _Nonnull model, UITableView * _Nonnull tableView) {
+	OCSampleNewsCell *sampleNewsCell = (OCSampleNewsCell *)cell;
+	// cell configuration is a bit boilerplate, but is easily abstracted away with SSVs, for example
+	sampleNewsCell.titleLabel.text = model[@"title"];
+	sampleNewsCell.sourceLabel.text = model[@"source"];
+	sampleNewsCell.contentLabel.text = model[@"subtitle"];
+	[sampleNewsCell.thumbnail setImageWithURL:[NSURL URLWithString:model[@"thumbnail"]]];
+};
+```
+Result: https://drive.google.com/file/d/0B7S7eiBvB1zXTnhDSWcyZmFHVUU/preview
+
 
 
 ## Disclaimer
