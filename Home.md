@@ -45,7 +45,7 @@ id<OCLazyDataSourceSection> section2 = lazyDataSourceSectionWithEnumerable(secti
 NSArray *sections = @[section1, section2]; // array (or any enumerable collection) of sections
 [self.dataSource setSource:sections];
 ```
-Preview: https://drive.google.com/file/d/0B7S7eiBvB1zXd2I1ZV9taDF0SDg/preview
+[Preview](https://drive.google.com/file/d/0B7S7eiBvB1zXd2I1ZV9taDF0SDg/preview)
 
 ### Self-sizing cells
 
@@ -62,8 +62,67 @@ cellFactory1.configureBlock = ^(UITableViewCell * _Nonnull cell, NSDictionary * 
 	[sampleNewsCell.thumbnail setImageWithURL:[NSURL URLWithString:model[@"thumbnail"]]];
 };
 ```
-Result: https://drive.google.com/file/d/0B7S7eiBvB1zXTnhDSWcyZmFHVUU/preview
+[Preview](https://drive.google.com/file/d/0B7S7eiBvB1zXTnhDSWcyZmFHVUU/preview)
 
+### Now let's compose something more fancy
+
+Let’s say we want to add a banner just in the middle of our main section.
+Create model, cell factory and table section source as usual:
+```
+NSArray *bannerData = @[@"Banner 1"];
+id<OCLazyTableViewCellFactory> bannerCellFactory = lazyTableViewCellFactoryWithStyle(UITableViewCellStyleDefault, @"BannerCell");
+bannerCellFactory.configureBlock = ^(UITableViewCell * _Nonnull cell, NSString * _Nonnull model, UITableView * _Nonnull tableView) {
+	cell.backgroundColor = [UIColor blueColor];
+	cell.textLabel.text = model;
+	cell.textLabel.textColor = [UIColor whiteColor];
+	cell.textLabel.font = [UIFont boldSystemFontOfSize:18];
+};
+id<OCLazyDataSourceSection> bannerSection = lazyDataSourceSectionWithEnumerable(bannerData, bannerCellFactory);
+```
+
+...then, compose the dataset:
+
+```
+NSEnumerator * (^firstSectionEnumerator)() = ^ { return [section1.enumerator asNSEnumerator]; };
+NSEnumerator * (^secondSectionEnumerator)() = ^ { return [section2.enumerator asNSEnumerator]; };
+NSEnumerator * (^bannerSectionEnumerator)() = ^ { return [bannerSection.enumerator asNSEnumerator]; };
+
+id<OCLazyDataSourceEnumerator> (^finalSectionEnumerator)() = ^ {
+    NSEnumerator *enumerator =
+    [[[[firstSectionEnumerator() take:2] // ...by taking first 2 elements from the first section,
+       concat:bannerSectionEnumerator()] // appending the banner,
+       concat:[firstSectionEnumerator() skip:2]] // appending the rest of our initial 1st section,
+       concat:secondSectionEnumerator()]; // and finishing with our second section.
+       return lazyDataSourceEnumeratorWithNSEnumerator(enumerator);
+};
+
+// we’ve got enough to display our table:
+[self.dataSource setSource:lazyDataSourceEnumerableWithGeneratorBlock(finalSectionEnumerator) forTableView:self.tableView];
+```
+[Preview](https://drive.google.com/file/d/0B7S7eiBvB1zXaW9xc0Zjc3B3aTg/preview)
+
+NO INDEX PATH TRANSFORMATIONS, NO SUBCLASSING, NO BOILERPLATE UITableViewDelegate code.
+JUST COMPOSITION.
+
+### More composition
+
+Finally, let’s show the last cell from the second section (“Subscribe to…” cell) between 4th and 5th elements of our initial data stream:
+
+```
+id<OCLazyDataSourceEnumerator> (^finalSectionEnumerator)() = ^ {
+	NSEnumerator *enumerator =
+	[[[[[[firstSectionEnumerator() take:2] // take 2 first elements from our initial data source
+	   concat:bannerSectionEnumerator()] // append a banner
+	  concat:[[firstSectionEnumerator() skip:2] take:2]] // take another 2
+	  concat:[[secondSectionEnumerator() skip:1] take:1]] // append second item from the second data source
+	  concat:[firstSectionEnumerator() skip:4]] // append the rest of our initial stream
+	 concat:[secondSectionEnumerator() take:1]]; // and, finally, append first item of the second stream
+	return lazyDataSourceEnumeratorWithNSEnumerator(enumerator);
+};
+
+[self.dataSource setSource:lazyDataSourceEnumerableWithGeneratorBlock(finalSectionEnumerator) forTableView:self.tableView];
+```
+[Preview](https://drive.google.com/file/d/0B7S7eiBvB1zXZUs2VjZyeVNpY0U/preview)
 
 
 ## Disclaimer
